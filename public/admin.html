@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIKEY CLINIC Admin</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f9fb;color:#183044;margin:0;padding:24px}main{max-width:1100px;margin:auto}h1{color:#078f9d}.box{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0001;margin:16px 0}input,button,select{padding:10px;border:1px solid #ccdce1;border-radius:7px;margin:5px}button{background:#078f9d;color:white;border:0;cursor:pointer}table{width:100%;border-collapse:collapse;overflow:auto}th,td{text-align:left;padding:10px;border-bottom:1px solid #e5edf0;font-size:14px}#dashboard{display:none}.tabs{display:flex;gap:8px;flex-wrap:wrap}.error{color:#b00020}
+</style></head><body><main>
+<h1>🦷 MIKEY CLINIC – Admin</h1>
+<div class="box" id="loginBox"><h2>Admin Login</h2><form id="loginForm"><input id="username" placeholder="Username" required><input id="password" type="password" placeholder="Password" required><button>Log in</button></form><p id="loginError" class="error"></p></div>
+<div id="dashboard"><div class="box"><button id="appointmentsTab">Appointment Requests</button><button id="conversationsTab">Chat Conversations</button><button id="logout">Log out</button></div><div class="box"><h2 id="heading">Appointment Requests</h2><div id="content">Loading…</div></div></div>
+</main>
+<script>
+const loginBox=document.getElementById("loginBox"), dashboard=document.getElementById("dashboard"), content=document.getElementById("content");
+async function api(url,opts={}){const r=await fetch(url,{headers:{"Content-Type":"application/json"},...opts});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d}
+async function check(){try{await api("/api/admin/me");loginBox.style.display="none";dashboard.style.display="block";loadAppointments()}catch{}}
+document.getElementById("loginForm").onsubmit=async e=>{e.preventDefault();try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({username:username.value,password:password.value})});loginError.textContent="";check()}catch(err){loginError.textContent=err.message}};
+document.getElementById("logout").onclick=async()=>{await api("/api/admin/logout",{method:"POST"});location.reload()};
+document.getElementById("appointmentsTab").onclick=loadAppointments;
+document.getElementById("conversationsTab").onclick=loadConversations;
+async function loadAppointments(){heading.textContent="Appointment Requests";try{const rows=await api("/api/admin/appointments");content.innerHTML=rows.length?`<div style="overflow:auto"><table><tr><th>Name</th><th>Phone</th><th>Service</th><th>Date</th><th>Time</th><th>Message</th><th>Status</th></tr>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.service)}</td><td>${esc(r.date)}</td><td>${esc(r.time)}</td><td>${esc(r.message)}</td><td><select data-id="${r.id}" class="status"><option ${r.status==="Pending"?"selected":""}>Pending</option><option ${r.status==="Confirmed"?"selected":""}>Confirmed</option><option ${r.status==="Completed"?"selected":""}>Completed</option><option ${r.status==="Cancelled"?"selected":""}>Cancelled</option></select></td></tr>`).join("")}</table></div>`:"No appointment requests yet.";document.querySelectorAll(".status").forEach(s=>s.onchange=async()=>{await api("/api/admin/appointments/"+s.dataset.id,{method:"PATCH",body:JSON.stringify({status:s.value})})})}catch(e){content.textContent=e.message}}
+async function loadConversations(){heading.textContent="Recent Chat Conversations";try{const rows=await api("/api/admin/conversations");content.innerHTML=rows.length?`<div style="overflow:auto"><table><tr><th>Time</th><th>Session</th><th>Role</th><th>Message</th></tr>${rows.map(r=>`<tr><td>${esc(r.created_at)}</td><td>${esc(r.session_id)}</td><td>${esc(r.role)}</td><td>${esc(r.message)}</td></tr>`).join("")}</table></div>`:"No conversations yet."}catch(e){content.textContent=e.message}}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+check();
+</script></body></html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIKEY AI</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif;background:transparent;color:#183044}
+#launcher{position:absolute;right:0;bottom:0;border:0;border-radius:50px;background:#078f9d;color:#fff;padding:17px 20px;font-weight:700;box-shadow:0 5px 20px #0003;cursor:pointer;white-space:nowrap}
+#panel{display:none;position:absolute;right:0;bottom:78px;width:min(360px,calc(100vw - 12px));height:min(510px,calc(100vh - 100px));background:#fff;border-radius:18px;box-shadow:0 8px 35px #0003;overflow:hidden;flex-direction:column}
+header{background:#078f9d;color:white;padding:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+header small{display:block;font-weight:400;opacity:.9;margin-top:3px}
+#close{background:transparent;border:0;color:white;font-size:20px;cursor:pointer}
+#messages{flex:1;overflow:auto;padding:13px;background:#f5fbfd}
+.msg{padding:10px 12px;border-radius:13px;margin:8px 0;max-width:88%;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#e4f7fa;margin-right:auto}.user{background:#078f9d;color:white;margin-left:auto}
+#quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-top:1px solid #e5edf0}
+#quick button{border:1px solid #078f9d;color:#078f9d;background:white;border-radius:16px;padding:7px 9px;font-size:12px;cursor:pointer}
+form{display:flex;gap:7px;padding:10px;border-top:1px solid #e5edf0}
+input{flex:1;min-width:0;border:1px solid #ccdce1;border-radius:20px;padding:11px;font-size:14px}
+form button{border:0;border-radius:20px;background:#078f9d;color:white;padding:0 15px;cursor:pointer}
+#notice{font-size:10px;color:#71818a;padding:0 12px 8px;background:#fff}
+@media(max-width:420px){#panel{width:calc(100vw - 8px);right:0}}
+</style>
+</head>
+<body>
+<button id="launcher">💬 Chat with MIKEY AI</button>
+<section id="panel" aria-label="MIKEY Clinic chatbot">
+<header><div>🦷 MIKEY CLINIC<small>MIKEY AI · Virtual Receptionist</small></div><button id="close" aria-label="Close">×</button></header>
+<div id="messages"><div class="msg bot">Hello! Welcome to MIKEY CLINIC 🦷 I'm MIKEY AI. I can help with dental services, estimated prices, appointment requests and clinic information. How can I help?</div></div>
+<div id="quick">
+<button data-text="Show me dental services">Services</button>
+<button data-text="Show me treatment prices">Prices</button>
+<button data-text="I want to request an appointment">Appointment</button>
+<button data-text="Where is the clinic?">Location</button>
+</div>
+<form id="chatForm"><input id="messageInput" maxlength="1500" placeholder="Type your message..." autocomplete="off" required><button type="submit">Send</button></form>
+<div id="notice">AI information is general and not a substitute for a dentist's examination.</div>
+</section>
+<script src="/widget.js"></script>
+</body>
+</html>
